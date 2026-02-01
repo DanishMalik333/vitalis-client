@@ -1,0 +1,135 @@
+<div class="dashboard-container">
+  <header class="dashboard-header">
+    <div class="header-content">
+      <h1>Vitalis <span>Pulse</span></h1>
+      <div class="header-actions">
+        <button class="btn-secondary" [disabled]="isLoading()" (click)="connectFitbit()">
+          {{ isAuthenticated() ? 'Re-sync Account' : 'Connect Fitbit' }}
+        </button>
+        <button class="btn-primary" [disabled]="isLoading()" (click)="loadDashboard()">
+          <span *ngIf="isLoading(); else refreshTpl">🔄 Syncing...</span>
+          <ng-template #refreshTpl><span>Refresh Dashboard</span></ng-template>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <ng-container *ngIf="isLoading() && !healthData(); else contentTpl">
+    <div class="loading-state">
+      <div class="spinner"></div>
+      <p>Fetching your health metrics from Google/Fitbit...</p>
+    </div>
+  </ng-container>
+
+  <ng-template #contentTpl>
+    <main *ngIf="healthData(); else emptyTpl" class="stats-grid" [class.syncing]="isLoading()">
+      <div class="card stat-card steps">
+        <div class="card-icon">👣</div>
+        <div class="card-info">
+          <h3>Steps</h3>
+          <p class="value">{{ healthData()?.summary?.steps | number }}</p>
+          <p class="goal">Goal: {{ healthData()?.goals?.steps | number }}</p>
+        </div>
+        <div class="progress-bar">
+          <div
+            class="progress"
+            [style.width.%]="
+              (healthData()?.summary?.steps / (healthData()?.goals?.steps || 1)) * 100
+            "
+          ></div>
+        </div>
+      </div>
+
+      <div class="card stat-card calories">
+        <div class="card-icon">🔥</div>
+        <div class="card-info">
+          <h3>Calories Burned</h3>
+          <p class="value">{{ healthData()?.summary?.caloriesOut | number }}</p>
+          <p class="goal">Goal: {{ healthData()?.goals?.caloriesOut | number }}</p>
+        </div>
+      </div>
+
+      <div class="card stat-card distance">
+        <div class="card-icon">📍</div>
+        <div class="card-info">
+          <h3>Distance</h3>
+          <p class="value">
+            {{ healthData()?.summary?.distances?.[0]?.distance }} <span class="unit">km</span>
+          </p>
+        </div>
+      </div>
+      <div class="card stat-card biometrics">
+        <div class="card-icon">⚖️</div>
+        <div class="card-info">
+          <h3>Biometrics</h3>
+          <div class="bio-row">
+            <span class="label">Weight:</span>
+            <span class="value-sm"
+              >{{ healthData()?.user?.weight }} <span class="unit">kg</span></span
+            >
+          </div>
+          <div class="bio-row">
+            <span class="label">BMI:</span>
+            <span class="value-sm">{{ calculateBMI() }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card stat-card active-zone">
+        <div class="card-icon">⚡</div>
+        <div class="card-info">
+          <h3>Active Minutes</h3>
+          <p class="value">{{ healthData()?.summary?.activeScore | number }}</p>
+          <p class="goal">Intensity score based on HR</p>
+        </div>
+      </div>
+
+      <div class="card stat-card pantry">
+        <div class="card-icon">🥑</div>
+        <div class="card-info">
+          <h3>My Pantry</h3>
+          <ul class="pantry-list">
+            <li>Chicken Breast</li>
+            <li>Baby Spinach</li>
+            <li class="more">+ 4 more items</li>
+          </ul>
+          <button class="btn-text">Manage Ingredients</button>
+        </div>
+      </div>
+
+      <div class="card ai-card">
+        <div class="ai-header">
+          <span class="ai-badge">AI INSIGHT</span>
+          <h3>Proactive Recommendation</h3>
+        </div>
+        <div class="ai-content">
+          @if (isAnalyzing()) {
+            <div class="typing-container">
+              <p class="typing-effect">Vitalis AI is analyzing your biometrics...</p>
+              <div class="dot-pulse"></div>
+            </div>
+          } @else if (aiInsight()) {
+            <p class="insight-text">{{ aiInsight() }}</p>
+            <button class="btn-text-small" (click)="getAISuggestion()">🔄 Regenerate Tip</button>
+          } @else {
+            <div class="ai-placeholder">
+              <p>Your 14:35 health analysis is ready.</p>
+              <button class="btn-ai-trigger" (click)="getAISuggestion()">
+                ✨ Generate Lifestyle Tip
+              </button>
+            </div>
+          }
+        </div>
+      </div>
+    </main>
+  </ng-template>
+
+  <ng-template #emptyTpl>
+    <div class="empty-dashboard">
+      <div class="illustration">📡</div>
+      <h2>Not Connected</h2>
+      <p>We couldn't find any health data linked to your account.</p>
+      <button class="btn-primary-large" (click)="connectFitbit()">Authorize Vitalis Access</button>
+    </div>
+  </ng-template>
+</div>
