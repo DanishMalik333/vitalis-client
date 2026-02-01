@@ -42,3 +42,13 @@ __screenshots__/
 # System files
 .DS_Store
 Thumbs.db
+
+# --- ANGULAR / NODE ---
+node_modules/
+dist/
+.angular/
+# Compiled output
+/wwwroot/
+.sass-cache/
+connect.lock
+sys_info.json
